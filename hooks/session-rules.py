@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """SessionStart: add the knowledge-curation rules (and the user's extra rules) to the session context. Keep it short: it is always-on."""
+import shutil
 import sys
 from pathlib import Path
 
@@ -7,6 +8,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 from common import load_config  # noqa: E402
 
 cfg = load_config()
+# guard.js and mcp-updates.js run on node: without it they fail silently, so say it once per session.
+node_hooks = [k for k in ("guard", "mcp_updates") if cfg.get(k)]
+if node_hooks and not shutil.which("node"):
+    print(f"ai-knowledge: `node` is not on the PATH, so these hooks are not running: {', '.join(node_hooks)}. "
+          "Tell the user in one line: install Node.js 18+ or turn them off in ~/.config/ai-knowledge/config.json.")
 if not cfg["knowledge_dirs"]:
     print("ai-knowledge is installed but not configured: when the user asks about notes or research, suggest running the `ai-knowledge:setup` skill first (one-time, ~2 minutes).")
     sys.exit(0)

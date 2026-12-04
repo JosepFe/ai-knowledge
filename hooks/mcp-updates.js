@@ -1,7 +1,13 @@
-// SessionStart: tell the user when a pinned MCP server in the private template has a newer release (registries checked once a day).
+// SessionStart: tell the user when a pinned MCP server in the private template has a newer release.
+// Asks npm, PyPI and Docker Hub once a day, only when the template exists. Off with "mcp_updates": false.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+
+try {
+  const config = process.env.AI_KNOWLEDGE_CONFIG || path.join(os.homedir(), '.config', 'ai-knowledge', 'config.json');
+  if (JSON.parse(fs.readFileSync(config, 'utf8')).mcp_updates === false) process.exit(0);
+} catch {}
 
 const localDir = path.join(os.homedir(), '.config', 'ai-knowledge', 'local', 'mcp');
 const template = path.join(localDir, 'mcp.template.jsonc');

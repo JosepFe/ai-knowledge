@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Cases for the Python hooks and kb.py: python3 hooks/test_hooks.py (no packages). Exit 1 on any failure."""
+import importlib.util
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TMP = Path(tempfile.mkdtemp(prefix="ak-test-"))
+os.environ["AI_KNOWLEDGE_STATE"] = str(TMP / "state")
+os.environ["AI_KNOWLEDGE_CONFIG"] = str(TMP / "config.json")
+(TMP / "notes").mkdir()
+(TMP / "config.json").write_text('{"knowledge_dirs": ["%s"]}' % (TMP / "notes"), encoding="utf-8")
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+prompt = load("prompt_secret", ROOT / "hooks" / "prompt-secret.py")
+scan = load("secret_scan", ROOT / "hooks" / "secret-scan.py")
+
+FAKE_GH = "ghp_" + "a1B2" * 9  # built here so the file itself holds no token-shaped string
+FAKE_VALUE = "9f8e7d6c" + "5b4a3928" + "1706"
+cases = [
+    # prompt-secret: prose is not a password.
+    ("prose, Spanish", prompt.find("la clave es entender el flujo"), []),
+    ("prose, English", prompt.find("the password is required by the form"), []),
+    ("placeholder", prompt.find("password: changeme"), []),
+    ("after a colon", prompt.find("my password: hunter"), ["password (6 characters)"]),
+    ("after 'es', with digits", prompt.find("la contraseña es Gato2024"), ["password (8 characters)"]),
+    # secret-scan: real-looking tokens yes, example values no.
+    ("GitHub token", [h.split(" (")[0] for h in scan.find(f"token {FAKE_GH}")], ["GitHub token"]),
+    ("example assignment", scan.find("API_KEY=YOUR_API_KEY_HERE_PLEASE"), []),
+    ("env reference", scan.find("password=${DB_PASSWORD_FROM_VAULT}"), []),
+    ("real assignment", [h.split(" (")[0] for h in scan.find("client_secret = " + FAKE_VALUE)], ["Secret assignment"]),
+]
+
+# kb.py: a "# comment" inside a code block is not a heading; "#tag" is not a heading either.
+(TMP / "notes" / "docker.md").write_text(
+    "# Docker\n\n## Clean up\n\n```bash\n# remove dangling images\ndocker image prune\n```\n#tag line\n", encoding="utf-8")
+kb = load("kb", ROOT / "scripts" / "kb.py")
+heads = [head for _, _, head, _ in kb.chunks()]
+cases.append(("kb headings", heads, ["Docker", "Clean up"]))
+
+failed = [(n, got, want) for n, got, want in cases if got != want]
+for n, got, want in failed:
+    print(f"FAIL  {n}: got {got}, want {want}")
+print(f"{len(cases) - len(failed)}/{len(cases)} passed")
+sys.exit(1 if failed else 0)
