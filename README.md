@@ -47,7 +47,8 @@ When Claude saves a fact, it says so in one line: `Knowledge saved: <path>`.
 | `mcp-inventory` | skill | Which MCP servers are connected, whether their token exists, and what each token can do |
 | `explorer` | agent | Haiku, read-only: reads docs, logs and repos, returns a short report |
 | `implementer` | agent | Sonnet, files only (no Bash): writes code, config or diagrams from a closed brief |
-| `session-rules` | hook (SessionStart) | Adds a few short rules to each session (`session_rules`) |
+| `verifier` | agent | Haiku: runs tests, lint, builds or gates and returns only what failed |
+| `session-rules` | hook (SessionStart) | Adds a few short rules to each session (`session_rules`), and when to hand work to the agents above (`model_routing`) |
 | `secret-scan` | hook (PostToolUse) | Warns `SECRET EXPOSED` when a token appears in a tool call or its output; logs it masked (`secret_scan`) |
 | `prompt-secret` | hook (UserPromptSubmit) | Warns when a chat message seems to hold a password; logs only its length (`prompt_secret`) |
 | `mcp-updates` | hook (SessionStart, node) | Says when a pinned MCP server in your private template has a newer release (`mcp_updates`) |
@@ -56,6 +57,10 @@ When Claude saves a fact, it says so in one line: `Knowledge saved: <path>`.
 | `mods/secret-entry` | mod | `/secrets` panel to save one value into any file. See [docs/mcp-and-secrets.md](docs/mcp-and-secrets.md) |
 
 Trust tags on saved facts: `verified YYYY-MM-DD`, `from <source> YYYY-MM-DD`, `re-check`, `BROKEN YYYY-MM-DD: why`.
+
+## Models
+
+The main session plans, decides and reviews, so run it on your strongest model. With `model_routing` on, each session is told to hand research to `explorer` (Haiku), decided multi-file changes to `implementer` (Sonnet) and long test runs to `verifier` (Haiku), and to keep one- or two-file work in the main session. This lowers cost when a subagent reads a lot and returns a little; for small tasks a subagent costs more, because it starts without the conversation. Compare the cost per model with `usage-report` before and after.
 
 ## Configuration
 
@@ -69,7 +74,7 @@ Settings live in `~/.config/ai-knowledge/config.json`. The full list is in [conf
 | `save_with` | Your own skill that writes notes your way |
 | `extra_rules` | Your own always-on rules |
 | `weak_score`, `weak_ratio`, `min_coverage` | When a search counts as a knowledge gap |
-| `session_rules`, `secret_scan`, `prompt_secret`, `mcp_updates`, `guard` | Turn each hook on or off (`guard` is off unless set to `true`) |
+| `session_rules`, `model_routing`, `secret_scan`, `prompt_secret`, `mcp_updates`, `guard` | Turn each hook on or off (`guard` is off unless set to `true`) |
 | `guard_require_aws_profile` | With `guard` on: deny AWS CLI calls without `--profile` |
 | `security_note` | A note where the secret hooks also log what to rotate (type and last 4 characters) |
 

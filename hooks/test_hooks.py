@@ -47,6 +47,21 @@ kb = load("kb", ROOT / "scripts" / "kb.py")
 heads = [head for _, _, head, _ in kb.chunks()]
 cases.append(("kb headings", heads, ["Docker", "Clean up"]))
 
+# session-rules: the routing rule shows without notes configured, and goes away when turned off.
+import json
+import subprocess
+
+
+def session_rules(cfg):
+    (TMP / "rules.json").write_text(json.dumps(cfg), encoding="utf-8")
+    env = dict(os.environ, AI_KNOWLEDGE_CONFIG=str(TMP / "rules.json"))
+    out = subprocess.run([sys.executable, str(ROOT / "hooks" / "session-rules.py")], env=env, capture_output=True, text=True).stdout
+    return [a for a in ("explorer", "implementer", "verifier") if f"ai-knowledge:{a}" in out]
+
+
+cases.append(("routing on by default", session_rules({}), ["explorer", "implementer", "verifier"]))
+cases.append(("routing off", session_rules({"model_routing": False}), []))
+
 failed = [(n, got, want) for n, got, want in cases if got != want]
 for n, got, want in failed:
     print(f"FAIL  {n}: got {got}, want {want}")

@@ -8,6 +8,7 @@
     "Never save employer or client data in the notes: concepts only, with neutral examples."
   ],
   "session_rules": true,
+  "model_routing": true,
   "secret_scan": true,
   "prompt_secret": true,
   "mcp_updates": true,

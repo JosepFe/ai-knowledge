@@ -13,6 +13,13 @@ node_hooks = [k for k in ("guard", "mcp_updates") if cfg.get(k)]
 if node_hooks and not shutil.which("node"):
     print(f"ai-knowledge: `node` is not on the PATH, so these hooks are not running: {', '.join(node_hooks)}. "
           "Tell the user in one line: install Node.js 18+ or turn them off in ~/.config/ai-knowledge/config.json.")
+# Model routing works with or without notes configured, so it goes before the setup check.
+if cfg["model_routing"]:
+    print("ai-knowledge model routing: keep planning, design decisions and review in this session; delegate the rest.\n"
+          "- Research, docs, logs or a sweep of 5+ files: `ai-knowledge:explorer` (Haiku). Ask for a short report with file:line or URL.\n"
+          "- Design already decided and the change spans 3+ files or ~100+ lines: `ai-knowledge:implementer` (Sonnet), with a closed brief: files, expected result, what not to touch.\n"
+          "- Tests, lint, builds or gates with long output: `ai-knowledge:verifier` (Haiku).\n"
+          "- One or two files, or a short command: do it here; a subagent starts cold and costs more.")
 if not cfg["knowledge_dirs"]:
     print("ai-knowledge is installed but not configured: when the user asks about notes or research, suggest running the `ai-knowledge:setup` skill first (one-time, ~2 minutes).")
     sys.exit(0)

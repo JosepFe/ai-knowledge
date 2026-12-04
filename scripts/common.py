@@ -27,6 +27,7 @@ DEFAULTS = {
     "notes_language": "",      # language new notes are written in (e.g. "English", "Spanish")
     "note_conventions": "",    # how notes look when there is no save_with skill (frontmatter, links, headings)
     "session_rules": True,     # SessionStart hook adds the curation rules
+    "model_routing": True,     # SessionStart hook says when to delegate to explorer, implementer, verifier
     "secret_scan": True,       # PostToolUse hook warns about secrets in tool calls and output
     "prompt_secret": True,     # UserPromptSubmit hook warns about a password typed in the chat
     "mcp_updates": True,       # SessionStart hook checks pinned MCP servers for new releases (network, once a day)
