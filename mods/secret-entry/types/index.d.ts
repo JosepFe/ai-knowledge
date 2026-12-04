@@ -5,6 +5,8 @@ declare module 'claude-code' {
       name: Shaped<string>
       status: Shaped<string>
       home: Shaped<string>
+      dialog: Shaped<string>
+      presets: Shaped<string>
     }
   }
 }

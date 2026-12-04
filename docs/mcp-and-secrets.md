@@ -2,8 +2,20 @@
 
 ## Where things live
 
-- **Tokens**: `~/.config/ai-knowledge/local/mcp/<server>.env`, one file per MCP server, mode 600, in a folder with mode 700 that `setup` creates outside any repo. The agent cannot read this folder (the guard hook blocks it).
-- **Server list**: `~/.config/ai-knowledge/local/mcp/mcp.template.jsonc`, a private file with a `servers` object (each entry has `command` and `args`, with the version pinned). The `mcp-updates` hook reads it once a day and tells you when a pinned server has a newer release.
+- **Tokens**: `~/.config/ai-knowledge/local/mcp/<server>.env`, one file per MCP server, mode 600, in a folder with mode 700 that `setup` creates outside any repo. With the `guard` hook on, the agent cannot read this folder.
+- **Server list**: `~/.config/ai-knowledge/local/mcp/mcp.template.jsonc`, a private file with a `servers` object (each entry has `command` and `args`, with the version pinned). The `mcp-updates` hook reads it once a day and tells you when a pinned server has a newer release (it asks npm, PyPI and Docker Hub; turn it off with `"mcp_updates": false`). An optional `secret` object per server gives the `/secrets` panel a button for its token:
+
+```jsonc
+{
+  "servers": {
+    "gitlab": {
+      "command": "npx", "args": ["@example/gitlab-mcp@1.2.3"],
+      "secret": { "var": "GITLAB_PERSONAL_ACCESS_TOKEN", "info": "GitLab: personal access token, read_api" }
+      // also: "base64_user": true stores base64(":value"); "also": "OTHER_VAR" writes the value under a second name
+    }
+  }
+}
+```
 - **Claude Code**: the servers you actually use are registered with `claude mcp add` (user scope).
 
 ## Checking MCP servers
@@ -31,6 +43,6 @@ A Claude Code mod, not a skill. It adds `/secrets`, a panel that saves one value
 
 Only that variable changes; the other lines are kept, and the file is set to mode 600. The value never goes through the chat.
 
-- The MCP buttons fill the file and variable for a token in `~/.config/ai-knowledge/local/mcp/<server>.env`.
+- The MCP buttons come from the `secret` objects of your private template (none in this repo) and fill the file and variable for a token in `~/.config/ai-knowledge/local/mcp/<server>.env`.
 - The value field shows what you type. Use the terminal script for anything you would rather not see on screen.
 - Loading it needs the mods setting turned on in Claude Code. Claude asks once.

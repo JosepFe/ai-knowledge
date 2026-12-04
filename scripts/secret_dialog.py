@@ -87,7 +87,7 @@ def main():
     parser.add_argument("--label", default="Pega el valor y pulsa Guardar")
     parser.add_argument("--base64-user", action="store_true",
                         help="store base64(':' + value), as Azure DevOps MCP expects")
-    parser.add_argument("--also", help="also store the same value under this variable (vSphere)")
+    parser.add_argument("--also", help="also store the same value under this second variable name")
     parser.add_argument("--detach", action="store_true",
                         help="return at once; the dialog keeps running and saves the value by itself")
     args = parser.parse_args()

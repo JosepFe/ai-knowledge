@@ -9,6 +9,11 @@
   ],
   "session_rules": true,
   "secret_scan": true,
+  "prompt_secret": true,
+  "mcp_updates": true,
+  "guard": false,
+  "guard_require_aws_profile": false,
+  "security_note": "",
   "weak_score": 4.0,
   "weak_ratio": 0.3,
   "max_note_kb": 16
