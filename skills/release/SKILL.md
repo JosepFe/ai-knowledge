@@ -1,54 +1,60 @@
 ---
 name: release
-description: "Create a version for a repo: choose major, minor or patch, tag the merged commit on main, and write the release notes from the commits since the previous tag. Use when: nueva versión, new version, release, tag, release notes, bump."
-argument-hint: "repo path, and the version if Josep already chose one"
+description: "Commit messages in conventional commits format (no tool attribution) and versions for a repo: choose major, minor or patch, tag the merged commit on main, and write the release notes from the commits since the previous tag. Use when: commit message, PR title, new version, release, tag, release notes, bump, mensaje de commit, nueva versión."
+argument-hint: "repo path; for a release, the version if the user already chose one"
 ---
 
-# Release
+# Commits and releases
 
-Works on the repo Josep names (for example `ai-knowledge` or `ai-kickstart`). Creating a tag and a GitHub release changes shared state, so the steps below stop for approval before anything is pushed.
+The user approves before anything is committed, tagged or pushed: these change shared history.
 
-## 1. Find the current state
+## Commit messages
 
-- Last tag: `git describe --tags --abbrev=0`. If there is none, the last version is in the manifest (`.claude-plugin/plugin.json` or `package.json`) and in the commit messages. Say so.
-- Confirm the commits to release are on `main`: `git merge-base --is-ancestor <commit> main`. If not, stop and tell Josep to merge first. Never tag a feature branch.
-- Read the commits since the last tag: `git log <last-tag>..main --oneline`.
+```
+type(scope): short imperative summary
 
-## 2. Choose the bump
+- What changes for the user, one line each (only when the summary is not enough)
+- BREAKING CHANGE: what breaks and what to do, if anything
+```
 
-- **major**: breaking change for users: a renamed or removed skill, command or setting, a changed default that alters results, or a changed file format.
-- **minor**: new skill, command, setting or script that users can use. Nothing breaks.
+- **type**: `feat` (new capability), `fix` (wrong behaviour corrected), `chore` (maintenance, ignores, tooling), `docs`, `refactor`, `test`. A `!` after the type marks a breaking change.
+- **summary**: under 72 characters, in the language the repo already uses, no final period.
+- **body**: what changes for the user, not which files moved. Release notes are built from it.
+- **No attribution**: never add `Co-Authored-By`, "Generated with" or any line naming a tool or model as author, in commits, PR titles or bodies. Check `git log -1 --format=%B` after committing; amend only if the commit is not pushed.
+- Stage files by name, never `git add -A` when the tree has unrelated changes. Show the file list and the message, commit when the user says so.
+- Never amend, rebase or force-push a pushed commit without explicit approval.
+- PR or MR: title = the main commit's summary; body = its change list, then how to check it.
+
+## Release
+
+### 1. Current state
+
+- Last tag: `git describe --tags --abbrev=0`. With no tag, the last version is in the manifest (`.claude-plugin/plugin.json`, `package.json`) and in the commit messages. Say so.
+- The commits to release must be on `main` (`git merge-base --is-ancestor <commit> main`). If not, stop and ask the user to merge first. Never tag a feature branch.
+- Commits since the last tag: `git log <last-tag>..main --oneline`.
+
+### 2. Bump
+
+- **major**: breaking change for users: a renamed or removed skill, command or setting, a changed default that alters results, a changed file format.
+- **minor**: a new skill, command, setting or script. Nothing breaks.
 - **patch**: fixes, docs and internal changes only.
 
-Pick one, say which and why in one line. If Josep already gave the version, use his and only check that it fits this rule.
+Pick one and say why in one line. If the user already gave the version, use it and only check that it fits.
 
-## 3. Write the release notes
+### 3. Notes
 
-Write the notes in English, whatever language the commits use.
+In English, whatever language the commits use. Sections `## Breaking changes` (first, if any), `## New`, `## Changed`, `## Fixed`; empty ones left out. One bullet per item, one plain sentence about what changes for the user, names in backticks. Drop refactors and internal churn. Write them to a file and pass it with `--notes-file` (inline notes lose their line breaks).
 
-- Group by section: `## Breaking changes` (first, if any), `## New`, `## Changed`, `## Fixed`. Leave out empty sections.
-- One bullet per item, each on its own line, starting with `- `. Never put several items on one line.
-- Each bullet is one plain sentence about what changes for the user. Put the name of the skill, command or setting in backticks.
-- Keep only what changes how the repo is used; drop refactors, formatting and internal churn.
-- Write the notes to a file and pass it with `--notes-file`. Do not put them inline in the command, because line breaks are lost.
+### 4. Manifests
 
-## 4. Update the manifests
+Set the version in every manifest the repo has (`plugin.json`, `marketplace.json`, `package.json`) and commit `chore: release vX.Y.Z` on `main`, unless they already show it.
 
-Set the new version in every manifest the repo has (`plugin.json`, `marketplace.json`, `package.json`, as present). Commit that as `chore: release vX.Y.Z` on `main`. Do not run the commit if the manifests already show the version.
+### 5. Show, then tag
 
-## 5. Show, then tag
+Show the version, the reason, the notes and the tag target; wait for "ok". Then:
 
-Show Josep the version, the bump reason, the notes and the tag target. Wait for "ok".
-
-After approval:
-- `git tag -a vX.Y.Z -m "vX.Y.Z"` on the release commit
+- `git tag -a vX.Y.Z -F <notes>` on the release commit
 - `git push origin main vX.Y.Z`
-- `gh release create vX.Y.Z --title "vX.Y.Z" --notes-file <notes>` only if Josep asks for a GitHub release
+- `gh release create vX.Y.Z --title "vX.Y.Z" --notes-file <notes>` only if the user asks for a GitHub release
 
-Report the tag, the commit hash and the release URL.
-
-## Rules
-
-- Tags for old versions point at the commit that shipped them, found by the commit message that names the version. Confirm each one with Josep before creating it.
-- Never move or delete a tag that is already pushed.
-- Never add attribution lines to release notes beyond the ones the repo already uses.
+Report the tag, the commit and the release URL. Never move or delete a pushed tag.

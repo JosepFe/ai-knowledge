@@ -24,6 +24,6 @@ python3 <plugin>/scripts/kb.py <keywords> [--top N]
 |---|---|---|
 | `kb.py --misses [days]` | Weak searches, most repeated first | Research and save the ones asked 2+ times |
 | `kb.py --stale [days]` | Notes reviewed more than N days ago (default 180) and facts marked `re-check` / `BROKEN` | Skill `knowledge-refresh` |
-| `kb.py --stats` | Notes over `max_note_kb`, skills over 80 lines, always-on text over 13k chars, weak-search ratio | Split notes; move skill detail to reference files; trim always-on rules (propose first) |
+| `kb.py --stats` | Notes over `max_note_kb`, weak-search ratio | Split notes by topic; research the repeated misses. For context size use `/context` |
 
 Weak searches over 20% for weeks, or more than ~500 notes: propose a semantic (embedding) search with a local model. Not before.

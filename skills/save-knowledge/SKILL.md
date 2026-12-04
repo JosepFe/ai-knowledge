@@ -14,6 +14,7 @@ Config: `~/.config/ai-knowledge/config.json`. If it names a skill in `save_with`
 
 ## How
 
+0. **The bar**, in one line before writing: would a future chat look this up again, and is it more than what the official doc says in its first paragraph? If not, don't save it.
 1. **Search first** (`knowledge-search`) and update the existing note or line; fix facts that turned out wrong instead of adding contradicting ones.
 2. **One fact per bullet** with its source and a trust tag:
    - `verified YYYY-MM-DD` — checked by running it or against the primary source.

@@ -5,27 +5,25 @@ description: List the MCP servers connected to Claude Code, whether each token i
 
 # MCP inventory
 
-Shows what is connected and what each connection can do. Never prints a token value.
+Shows what is connected and what each connection can do. Never prints a token value. `<plugin>` is two folders up from this skill's folder (the `ai-knowledge` plugin root).
 
 ## 1. Connected servers and token files
 
-Run from the plugin root:
-
 ```bash
-python3 $K/mcp_status.py
+python3 <plugin>/scripts/mcp_status.py
 ```
 
 It lists each server, its group, whether Claude Code has it, and whether its token file exists. Show the table as it is.
 
 ## 2. Permissions of each token
 
-The agent cannot read token files, by design. Permissions are read by a script that Josep runs on his machine. It prints scope names only:
+The agent cannot read token files, by design. Permissions are read by a script that the user runs on their own machine. It prints scope names only:
 
 ```bash
-python3 $K/mcp_scopes.py
+python3 <plugin>/scripts/mcp_scopes.py
 ```
 
-For each server it prints `read`, `write`, or both, from the token's scopes, and says what it could not check. Ask Josep to paste the output, and do not ask him for the token.
+For each server it prints `read`, `write`, or both, from the token's scopes, and says what it could not check. Ask the user to paste the output, and never ask for the token.
 
 Only GitLab and GitHub classic tokens are checked. For other providers, the script says "not checked"; do not guess their scopes.
 
@@ -58,4 +56,4 @@ Then suggest the smallest set that matches the server's work. For a server that 
 - A table: server, token present, access level, risk (low, medium or high), and the reason in a few words.
 - The broad scopes found, one line each, and the minimum set suggested.
 - Servers with more access than their work needs, first.
-- Do not change any token or configuration. Changes are proposals for Josep: he creates the new token and saves it with `/secrets`, then revokes the old one.
+- Do not change any token or configuration. Changes are proposals: the user creates the new token, saves it with `/secrets`, then revokes the old one.

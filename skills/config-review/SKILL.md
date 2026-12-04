@@ -11,7 +11,7 @@ description: Learn from past Claude Code sessions - repeated workflows, user cor
 
 - `python3 <plugin>/scripts/sessions.py [YYYY-MM-DD]` (default 30 days): requests, slash commands, likely corrections, repeated Bash descriptions, skills and subagents used. Write it to a scratch file and read it; for a long digest, a cheap subagent returns only the findings.
 - `python3 <plugin>/scripts/kb.py --misses <days>` and `--stats`.
-- What already exists: `~/.claude/CLAUDE.md`, memory, `~/.claude/skills/`, `~/.claude/agents/`, installed plugins' skills, hooks in `~/.claude/settings.json`.
+- What already exists, in the active Claude Code folder (`$CLAUDE_CONFIG_DIR`, default `~/.claude`): `CLAUDE.md`, memory, `skills/`, `agents/`, installed plugins' skills, hooks in `settings.json`.
 
 ## 2. Find (group by intent, not by wording)
 

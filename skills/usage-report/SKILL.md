@@ -5,7 +5,7 @@ description: Token, time and process report from past Claude Code sessions (by m
 
 # Usage report
 
-The script is `../../scripts/usage.py` relative to this skill's folder. It reads the local session transcripts only and prints numbers, never prompts or answers. Run it from the plugin root.
+The script is `<plugin>/scripts/usage.py`, two folders up from this skill's folder (the commands below write it as `scripts/usage.py`). It reads the session transcripts of every Claude Code profile on this machine (`~/.claude` and `$CLAUDE_CONFIG_DIR`) and prints numbers, never prompts or answers. `--by-version` reads the plugins' git history, so it only works from a clone of the repo.
 
 ## Choose the period
 
@@ -19,7 +19,7 @@ Dates are local days. The end date is excluded. Default: the last 30 days.
 | Skills and subagents by plugin version | `python3 scripts/usage.py 2026-11-01 --by-version` |
 | Interactive report | `python3 scripts/usage.py 2026-11-01 --html` |
 
-The HTML goes to `internal_docs/usage-report.html` (git-ignored, personal data). Tell the user the path and that it opens in a browser. Do not paste the HTML in the chat.
+The HTML goes to `~/.local/state/ai-knowledge/usage-report.html` (personal data, outside any repo), or to the path given after `--html`. Tell the user the path and that it opens in a browser. Do not paste the HTML in the chat.
 
 ## What to return
 
