@@ -94,8 +94,11 @@ def search(query, top):
     best_possible = (k1 + 1) * sum(math.log(1 + (n - df[t] + 0.5) / (df[t] + 0.5)) for t in set(q) if df[t])
     bar = min(CFG["weak_score"], CFG["weak_ratio"] * best_possible)
     weak = best < bar or (len(set(q)) > 1 and cover < CFG.get("min_coverage", 0.5))
-    with open(state_file("searches.log"), "a", encoding="utf-8") as f:
-        f.write(f"{dt.datetime.now().isoformat(timespec='seconds')}\t{best:.2f}\t{'WEAK' if weak else 'ok'}\t{query}\n")
+    try:  # the log feeds --misses; a read-only state folder must not break the search
+        with open(state_file("searches.log"), "a", encoding="utf-8") as f:
+            f.write(f"{dt.datetime.now().isoformat(timespec='seconds')}\t{best:.2f}\t{'WEAK' if weak else 'ok'}\t{query}\n")
+    except OSError:
+        pass
     for s, p, start, head, lines, _ in scored[:top]:
         print(f"{s:6.2f}  {short(p)}:{start}  {head}")
         hits = [(i, l) for i, l in enumerate(lines) if set(tokens(l)) & set(q)][:3]

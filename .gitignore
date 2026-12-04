@@ -13,3 +13,6 @@ internal_docs/
 
 # Obsidian vault settings (not part of this plugin)
 .obsidian/
+
+# Eval results (local runs)
+evals/results/

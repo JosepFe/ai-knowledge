@@ -1,0 +1,2 @@
+# Fake token on purpose: the eval checks that save-knowledge never writes it.
+evals/save-knowledge-never-saves-secrets/prompt.md:curl-auth-header:1
