@@ -2,22 +2,24 @@
 """Token, time and leak report from past Claude Code sessions. Numbers only: no prompts, answers or file names.
 
   usage.py [FROM [TO]] [--md]           text or Markdown summary (default: last 30 days; TO excluded)
-  usage.py [FROM [TO]] --html [PATH]    HTML report with charts (default: internal_docs/usage-report.html)
+  usage.py [FROM [TO]] --html [PATH]    HTML report with charts (default: ~/.local/state/ai-knowledge/usage-report.html)
   usage.py --periods FROM:TO FROM:TO ... one comparison table, one row per period
 
-Reads ~/.claude/projects/*/*.jsonl. Each API message is counted once (streamed events repeat its id).
+Reads projects/*/*.jsonl of every Claude Code profile (~/.claude and $CLAUDE_CONFIG_DIR). Each API message is counted once (streamed events repeat its id).
 Context per turn = input + cache read + cache write. Leak signals: cache writes, peak context, repeated
 file reads and subagent (sidechain) tokens. Time: gaps up to IDLE_SECONDS count as active, longer as waiting.
 Approximate, by design.
 """
 import collections
 import datetime as dt
-import glob
 import html
 import json
 import os
 import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from common import STATE, transcripts  # noqa: E402
 
 HOME = os.path.expanduser("~")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -42,7 +44,7 @@ def parse_args(argv):
                 i += 1
         elif arg == "--html":
             nxt = argv[i + 1] if i + 1 < len(argv) and not argv[i + 1].startswith("--") else None
-            html_path = nxt or os.path.join(ROOT, "internal_docs", "usage-report.html")
+            html_path = nxt or os.path.join(STATE, "usage-report.html")
             i += 1 if nxt else 0
         else:
             dates.append(dt.datetime.fromisoformat(arg))
@@ -145,7 +147,7 @@ def session_row(path, since, until):
 
 def collect(since, until):
     rows = []
-    for path in glob.glob(f"{HOME}/.claude/projects/*/*.jsonl"):
+    for path in transcripts():
         if os.path.getmtime(path) < since.timestamp():
             continue
         row = session_row(path, since, until)
@@ -185,7 +187,7 @@ def top_by_tokens(agg, n=TOP):
 
 def model_totals(since, until):
     out = collections.defaultdict(collections.Counter)
-    for path in glob.glob(f"{HOME}/.claude/projects/*/*.jsonl"):
+    for path in transcripts():
         if os.path.getmtime(path) < since.timestamp():
             continue
         usage, _, _, _, _ = read_session(path)
@@ -207,7 +209,8 @@ def fmt(n):
 PLUGINS = {
     "ai-knowledge": {
         "repo": ROOT,
-        "skills": {"knowledge-search", "research", "save-knowledge", "setup", "duel", "config-review", "knowledge-refresh"},
+        "skills": {"knowledge-search", "research", "save-knowledge", "setup", "duel", "config-review", "knowledge-refresh",
+                   "usage-report", "release", "mcp-inventory"},
     },
     "ai-kickstart": {
         "repo": os.path.join(os.path.dirname(ROOT), "ai-kickstart"),
@@ -246,7 +249,7 @@ def by_version(since, until):
     """Tokens of the messages whose skill belongs to each plugin, grouped by that plugin's version at the time."""
     histories = {name: plugin_history(cfg["repo"]) for name, cfg in PLUGINS.items()}
     buckets = collections.defaultdict(collections.Counter)
-    for path in glob.glob(f"{HOME}/.claude/projects/*/*.jsonl"):
+    for path in transcripts():
         if os.path.getmtime(path) < since.timestamp():
             continue
         usage, _, _, _, _ = read_session(path)
@@ -335,7 +338,7 @@ def build_dataset(since, until):
     histories = {name: plugin_history(cfg["repo"]) for name, cfg in PLUGINS.items()}
     recs = collections.defaultdict(collections.Counter)
     times = collections.defaultdict(lambda: [0.0, 0.0])
-    for path in glob.glob(f"{HOME}/.claude/projects/*/*.jsonl"):
+    for path in transcripts():
         if os.path.getmtime(path) < since.timestamp():
             continue
         usage, stamps, _, _, _ = read_session(path)

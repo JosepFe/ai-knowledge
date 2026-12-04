@@ -4,7 +4,7 @@
   kb.py <keywords...> [--top N]   search; prints "score  file:line  heading" and matching lines
   kb.py --misses [DAYS]           weak searches (questions the notes could not answer)
   kb.py --stale [DAYS]            notes whose "Last reviewed"/"Última revisión" is older than DAYS (default 180), and re-check/BROKEN facts
-  kb.py --stats                   size and always-on budget signals
+  kb.py --stats                   oversized notes and the weak-search ratio
 Config: ~/.config/ai-knowledge/config.json (knowledge_dirs, exclude, weak_score).
 """
 import datetime as dt
@@ -45,12 +45,16 @@ def chunks():
     """One chunk per heading section: (path, start_line, heading, lines)."""
     for p in files():
         lines = p.read_text(encoding="utf-8", errors="ignore").splitlines()
-        start, head, buf = 1, p.stem, []
+        start, head, buf, fence = 1, p.stem, [], None
         for i, line in enumerate(lines, 1):
-            if line.startswith("#") and buf:
-                yield p, start, head, buf
-                start, head, buf = i, line.lstrip("# ").strip(), []
-            elif line.startswith("#"):
+            marker = re.match(r"\s*(`{3,}|~{3,})", line)
+            if marker and (fence is None or marker.group(1)[0] == fence):
+                fence = marker.group(1)[0] if fence is None else None
+            # A heading is "# " to "###### " outside a code block; "# comment" in a bash block is not.
+            elif fence is None and re.match(r"#{1,6}\s", line):
+                if buf:
+                    yield p, start, head, buf
+                    start, buf = i, []
                 head = line.lstrip("# ").strip()
             buf.append(line)
         if buf:
@@ -143,18 +147,7 @@ def stats():
         total += 1
         if size > lim * 1024:
             print(f"OVER  {size // 1024:4} KB  {short(p)}")
-    print(f"({total} notes)\n\n# Skills over 80 lines (move detail into reference files)")
-    for sk in sorted((HOME / ".claude" / "skills").glob("*/SKILL.md")):
-        n = len(sk.read_text(encoding="utf-8", errors="ignore").splitlines())
-        if n > 80:
-            print(f"OVER  {n:4} lines  {short(sk)}")
-    print("\n# Always-on text (loaded every session)")
-    always = [HOME / ".claude" / "CLAUDE.md", Path.cwd() / "CLAUDE.md"]
-    always += list((HOME / ".claude" / "projects").glob("*/memory/MEMORY.md"))
-    for p in always:
-        if p.exists():
-            c = len(p.read_text(encoding="utf-8", errors="ignore"))
-            print(f"{'OVER' if c > 13000 else 'ok  '}  {c:6} chars  {short(p)}")
+    print(f"({total} notes)")
     log = state_file("searches.log")
     if log.exists():
         rows = log.read_text(encoding="utf-8").splitlines()[-200:]

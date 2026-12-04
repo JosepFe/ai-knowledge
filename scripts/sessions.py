@@ -3,15 +3,18 @@
 
   sessions.py [YYYY-MM-DD]   (default: 30 days ago)
 Sections: user requests, slash commands, likely corrections, repeated Bash descriptions, skills and agents used.
-Reads ~/.claude/history.jsonl and ~/.claude/projects/*/*.jsonl; prints to stdout, writes nothing.
+Reads history.jsonl and projects/*/*.jsonl of every Claude Code profile (~/.claude and $CLAUDE_CONFIG_DIR); prints to stdout, writes nothing.
 """
 import collections
 import datetime as dt
-import glob
 import json
 import os
 import re
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import CLAUDE_DIRS, transcripts  # noqa: E402
 
 HOME = os.path.expanduser("~")
 since = dt.datetime.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else dt.datetime.now() - dt.timedelta(days=30)
@@ -20,8 +23,9 @@ CORRECTION = re.compile(r"^(no[,. ]|wrong|don't|do not|stop|i said|te he dicho|y
 
 print(f"# Requests since {since:%Y-%m-%d}\n")
 slash, corrections, n = collections.Counter(), [], 0
-hist = f"{HOME}/.claude/history.jsonl"
-for line in open(hist, encoding="utf-8", errors="ignore") if os.path.exists(hist) else []:
+hist_lines = (line for d in CLAUDE_DIRS if (d / "history.jsonl").exists()
+              for line in open(d / "history.jsonl", encoding="utf-8", errors="ignore"))
+for line in hist_lines:
     try:
         d = json.loads(line)
     except ValueError:
@@ -47,7 +51,7 @@ print("\n# Likely corrections (each one is a rule that failed or is missing)\n")
 print("\n".join(corrections) or "(none)")
 
 bash, skills, agents = collections.Counter(), collections.Counter(), collections.Counter()
-for f in glob.glob(f"{HOME}/.claude/projects/*/*.jsonl"):
+for f in transcripts():
     if os.path.getmtime(f) < since.timestamp():
         continue
     for line in open(f, encoding="utf-8", errors="ignore"):

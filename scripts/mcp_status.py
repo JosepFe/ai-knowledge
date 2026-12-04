@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import HOME  # noqa: E402
+from common import CLAUDE_JSON  # noqa: E402
 
 LOCAL_DIR = Path(os.path.expanduser("~/.config/ai-knowledge/local/mcp"))
 TEMPLATE = LOCAL_DIR / "mcp.template.jsonc"
@@ -29,7 +29,7 @@ def template():
 
 
 def claude_servers():
-    path = HOME / ".claude.json"
+    path = CLAUDE_JSON
     if not path.exists():
         return {}
     return json.loads(path.read_text(encoding="utf-8")).get("mcpServers", {})
