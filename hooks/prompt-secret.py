@@ -45,7 +45,8 @@ def main():
         return
     log_exposure("chat", hits)
     msg = ("POSSIBLE PASSWORD in chat message: " + ", ".join(hits) +
-           ". It was sent to the model. Rotate it if it is real. Logged without the value.")
+           ". It was sent to the model. Rotate it if it is real. Logged without the value."
+           " Next time, ask for values like this with the pedir_secreto tool (a desktop window; the value never enters the chat).")
     print(json.dumps({
         "systemMessage": msg,
         "hookSpecificOutput": {

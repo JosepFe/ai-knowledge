@@ -54,6 +54,7 @@ When Claude saves a fact, it says so in one line: `Knowledge saved: <path>`.
 | `mcp-updates` | hook (SessionStart, node) | Says when a pinned MCP server in your private template has a newer release (`mcp_updates`) |
 | `guard` | hook (PreToolUse, node), **off by default** | Denies infrastructure changes (`terraform apply`, `kubectl delete`, `helm upgrade`, Vault writes) and secret-file reads; asks before git, cloud and recursive-delete commands. It never approves anything (`guard`) |
 | `rules/generic.md` | rules | Working rules that `setup` links into your rules folder |
+| `pedir_secreto` | tool (hooks module) | Claude asks for a secret in a desktop window and saves it to `.env` files, files, SSH hosts or GitHub secrets without the value entering the chat; loads with the plugin. See [docs/mcp-and-secrets.md](docs/mcp-and-secrets.md) |
 | `mods/secret-entry` | mod | `/secrets` panel to save one value into any file. See [docs/mcp-and-secrets.md](docs/mcp-and-secrets.md) |
 
 Trust tags on saved facts: `verified YYYY-MM-DD`, `from <source> YYYY-MM-DD`, `re-check`, `BROKEN YYYY-MM-DD: why`.

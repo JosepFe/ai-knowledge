@@ -46,3 +46,26 @@ Only that variable changes; the other lines are kept, and the file is set to mod
 - The MCP buttons come from the `secret` objects of your private template (none in this repo) and fill the file and variable for a token in `~/.config/ai-knowledge/local/mcp/<server>.env`.
 - The value field shows what you type. Use the terminal script for anything you would rather not see on screen.
 - Loading it needs the mods setting turned on in Claude Code. Claude asks once.
+
+## `pedir_secreto` tool
+
+A tool that loads with the plugin (`hooks/register.ts`, declared in `hooks/hooks.json`). When Claude needs a password, token, email list or any `.env` value, it calls `pedir_secreto` instead of asking in the chat. A desktop window asks you for the value twice (masked) and saves it; the value never goes through the conversation, and Claude only gets one `OK` / `ERROR` line per destination.
+
+Claude passes a variable name, a short hint and one or more destinations:
+
+| Destination | Result |
+|---|---|
+| `env:/srv/app/.env` | Local file: the `API_TOKEN=` line is replaced or added; mode 600 |
+| `file:/srv/app/token` | Local file holding only the value (no name, no trailing newline); mode 600 |
+| `ssh:myserver:/srv/app/.env` | Same as `env:` on a remote host over SSH (alias from `~/.ssh/config`; uses `sudo -n` if the file is not yours) |
+| `ssh-file:myserver:/srv/app/token` | Same as `file:` over SSH |
+| `gh:owner/repo` | `gh secret set API_TOKEN --repo owner/repo` |
+
+Existing files keep their owner. The script is `scripts/ask_secret.py` (Python 3, no packages); the value travels by stdin only, never in a command line.
+
+Window by system: WSL or Windows (PowerShell form, with a "Show what I type" box), macOS (`osascript`), Linux (`zenity`, or `kdialog` if there is no zenity). The window waits up to 10 minutes.
+
+- **CANCELLED**: you closed the window, left it empty or the two values did not match. Nothing was saved; Claude asks in the chat what you prefer.
+- **UNAVAILABLE**: there is no desktop window here (an SSH session, no `DISPLAY`, or no dialog tool). Nothing was asked. Claude tells you and asks how you want to provide the value, for example writing it to the file yourself. It never asks you to paste the secret in the chat.
+
+`/secrets` (the mod above) stays as the manual panel for when you want to save a value yourself.

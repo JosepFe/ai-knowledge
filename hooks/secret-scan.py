@@ -48,6 +48,7 @@ def main():
     tool = event.get("tool_name", "?")
     log_exposure(tool, hits)
     msg = f"SECRET EXPOSED in {tool}: {', '.join(hits)}. Rotate it. Logged masked in ~/.local/state/ai-knowledge/exposed-secrets.log"
+    msg += " Next time, ask for values like this with the pedir_secreto tool (a desktop window; the value never enters the chat)."
     print(json.dumps({
         "systemMessage": msg,
         "hookSpecificOutput": {
