@@ -18,6 +18,18 @@
         "notes",
         "secrets"
       ]
+    },
+    {
+      "name": "voice-buttons",
+      "description": "Buttons above the prompt to dictate with Whisper on your own computer and to call Claude",
+      "source": "./mods/voice-buttons",
+      "version": "0.1.0",
+      "category": "productivity",
+      "tags": [
+        "voice",
+        "dictation",
+        "whisper"
+      ]
     }
   ]
 }

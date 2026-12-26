@@ -1,0 +1,17 @@
+{
+  "name": "voice-buttons",
+  "version": "0.1.0",
+  "description": "Two buttons above the prompt: dictate with Whisper on your own computer, and start a voice call with Claude",
+  "author": { "name": "JosepFe", "url": "https://github.com/JosepFe" },
+  "license": "MIT",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "language": {
+      "type": "string",
+      "title": "Language",
+      "description": "Language you dictate in; the buttons are in Spanish for es and in English for the rest",
+      "options": ["es", "en", "ca", "fr", "de", "it", "pt"],
+      "default": "es"
+    }
+  }
+}
