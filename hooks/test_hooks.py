@@ -38,6 +38,21 @@ cases = [
     ("example assignment", scan.find("API_KEY=YOUR_API_KEY_HERE_PLEASE"), []),
     ("env reference", scan.find("password=${DB_PASSWORD_FROM_VAULT}"), []),
     ("real assignment", [h.split(" (")[0] for h in scan.find("client_secret = " + FAKE_VALUE)], ["Secret assignment"]),
+    # secret-scan: code that handles a secret is not a secret.
+    ("call", scan.find("token = secrets.token_urlsafe(32)"), []),
+    ("call with an argument", scan.find("secret=hash_password(plain_value)"), []),
+    ("attribute", scan.find("password=settings.database.password"), []),
+    ("regex", scan.find("token=([A-Za-z0-9_-]+)"), []),
+    ("name of a variable", scan.find('secret: "GOOGLE_CLIENT_SECRET"'), []),
+    # ...but a literal still is, quoted or not, also when it looks a bit like code.
+    ("quoted literal", len(scan.find(f'password = "{FAKE_VALUE}"')), 1),
+    ("quoted, code-like", len(scan.find('password = "correct.horse.battery"')), 1),
+    ("passphrase", len(scan.find("password=correct_horse_battery")), 1),
+    ("symbols and digits", len(scan.find("password=Xk9(" + FAKE_VALUE)), 1),
+    # secret-scan: the event is read as text, not as escaped JSON.
+    ("quoted inside a command", len(scan.find(scan.text_of({"command": f'export X; password="{FAKE_VALUE}"'}))), 1),
+    ("field of an object", len(scan.find(scan.text_of({"a": [{"password": FAKE_VALUE}]}))), 1),
+    ("code over two lines", scan.find(scan.text_of({"stdout": "token = build_the_token(\n    user)"})), []),
 ]
 
 # kb.py: a "# comment" inside a code block is not a heading; "#tag" is not a heading either.

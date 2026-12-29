@@ -23,12 +23,34 @@ PATTERNS = {
 }
 
 
+# Code that handles a secret, not the secret: a call or index (`secrets.token_urlsafe(`), an attribute
+# (`settings.db.password`) or a regex group. Without digits, and only when it is not quoted.
+CODE = re.compile(r"[A-Za-z_]+(\.[A-Za-z_]+)*[(\[]|[A-Za-z_]+(\.[A-Za-z_]+)+[)\]}:`]*$|\(\[")
+# The name of a variable (`GOOGLE_CLIENT_SECRET`), quoted or not.
+NAME = re.compile(r"[A-Z]+(_[A-Z]+)+$")
+
+
+def is_code(value, quoted):
+    return bool(NAME.match(value) or (not quoted and CODE.match(value)))
+
+
+def text_of(value, key=""):
+    """Every string of the event, one per line and unescaped; `key: value` for the fields of an object."""
+    if isinstance(value, dict):
+        return "\n".join(text_of(v, k) for k, v in value.items())
+    if isinstance(value, list):
+        return "\n".join(text_of(v, key) for v in value)
+    return f'{key}: "{value}"' if key else str(value)
+
+
 def find(text):
     hits = {}
     for kind, rx in PATTERNS.items():
         for m in re.finditer(rx, text):
-            if "v" in m.groupdict() and is_placeholder(m.group("v")):
-                continue
+            if "v" in m.groupdict():
+                value, quoted = m.group("v"), text[m.start("v") - 1] in "\"'"
+                if is_placeholder(value) or is_code(value, quoted):
+                    continue
             hits[f"{kind} (...{m.group(0)[-4:]})"] = kind
     return list(hits)
 
@@ -40,9 +62,7 @@ def main():
         event = json.load(sys.stdin)
     except ValueError:
         return
-    text = "\n".join(v if isinstance(v, str) else json.dumps(v)
-                     for v in (event.get("tool_input"), event.get("tool_response")) if v)
-    hits = find(text)
+    hits = find("\n".join(text_of(v) for v in (event.get("tool_input"), event.get("tool_response")) if v))
     if not hits:
         return
     tool = event.get("tool_name", "?")
